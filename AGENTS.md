@@ -1,2 +1,3 @@
 
 - SIGTAP auto-sync: edge function `sincronizar-sigtap` (invoked with x-region sa-east-1, DATASUS blocks foreign IPs) stores 0304+0605 snapshots, descriptions and procedure compatibilities in `sigtap_bases` and logs every run with a critique in `sigtap_sincronizacao`; a newer stored competência or importer revision overrides the compiled base at startup (main.tsx). Why: monthly update without manual uploads, and visible failure when the source changes.
+- Admin assistant (/assistente): the app retrieves relevant SIGTAP data locally (src/lib/assistenteContexto.ts) and edge function `assistente-relatorio` answers only from that context; cited codes are checked against the base. Why: custom reports without invented sources.

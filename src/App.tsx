@@ -19,6 +19,7 @@ import Compatibilidade from "./pages/Compatibilidade.tsx";
 
 import { AccessGate } from "@/components/AccessGate";
 import Atualizacoes from "./pages/Atualizacoes";
+import AssistenteRelatorio from "./pages/AssistenteRelatorio";
 import { AdminGate } from "@/components/AdminGate";
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
               <Route path="/analise" element={<AdminGate><AnaliseProcedimentos /></AdminGate>} />
               <Route path="/comparativo" element={<AdminGate><ComparativoCompetencias /></AdminGate>} />
               <Route path="/atualizacoes" element={<AdminGate><Atualizacoes /></AdminGate>} />
+              <Route path="/assistente" element={<AdminGate><AssistenteRelatorio /></AdminGate>} />
               <Route path="/compatibilidade" element={<Compatibilidade />} />
 
               <Route path="*" element={<NotFound />} />

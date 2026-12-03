@@ -15,6 +15,7 @@ REGRAS OBRIGATÓRIAS:
 - Se os dados não bastarem para responder, diga claramente o que falta em "limitacoes" e marque "respondivel" como false ou responda só a parte coberta.
 - Em "codigosCitados" liste todos os códigos de procedimento que você mencionou.
 - Quando o pedido abranger vários procedimentos, apresente TODOS os procedimentos dos dados, um por seção, com descrição, valor, idade, sexo, CBOs, CIDs e compatibilidades por tipo. Os dados fornecidos são completos: não diga que faltam informações que estão neles.
+- Não crie seção de catálogo dos procedimentos vinculados: as fichas completas com todas as compatibilidades são anexadas automaticamente ao relatório. Nas seções, resuma as compatibilidades por tipo (quantidade e principais códigos).
 - Não use markdown.`;
 
 const schema = {
@@ -52,11 +53,28 @@ Deno.serve(async (req) => {
       input: [{ role: "user", content: `PEDIDO DA USUÁRIA:\n${pergunta.slice(0, 2000)}\n\nDADOS DO SISTEMA:\n${contexto.slice(0, 400000)}` }],
       text: { format: { type: "json_schema", name: "relatorio", schema, strict: true } },
     });
-    let texto = "";
-    for await (const ev of stream) {
-      if (ev.type === "response.output_text.delta") texto += ev.delta;
-    }
-    return json({ ok: true, relatorio: JSON.parse(texto) });
+    // Responde em streaming: envia espaços a cada 10s para não estourar o limite de ociosidade (150s)
+    // e, ao final, o JSON completo (espaços iniciais são ignorados pelo JSON.parse).
+    const enc = new TextEncoder();
+    const body = new ReadableStream({
+      async start(ctrl) {
+        const keep = setInterval(() => ctrl.enqueue(enc.encode(" ")), 10000);
+        try {
+          let texto = "";
+          for await (const ev of stream) {
+            if (ev.type === "response.output_text.delta") texto += ev.delta;
+          }
+          ctrl.enqueue(enc.encode(JSON.stringify({ ok: true, relatorio: JSON.parse(texto) })));
+        } catch (e) {
+          const msg = e instanceof GatewayError && e.httpStatus === 402 ? "Créditos de IA esgotados no workspace." : "Não foi possível gerar a resposta agora.";
+          ctrl.enqueue(enc.encode(JSON.stringify({ error: msg })));
+        } finally {
+          clearInterval(keep);
+          ctrl.close();
+        }
+      },
+    });
+    return new Response(body, { headers: { ...cors, "Content-Type": "application/json" } });
   } catch (e) {
     if (e instanceof GatewayError) {
       const status = e.httpStatus ?? 502;

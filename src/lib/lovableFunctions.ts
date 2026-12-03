@@ -31,7 +31,8 @@ export async function chamarFuncaoCloud<T>(nome: string, options: CloudFunctionO
     }
   }
 
-  if (!response.ok) {
+  const erroNoCorpo = typeof data === "object" && data && "error" in data && !("ok" in data);
+  if (!response.ok || erroNoCorpo) {
     const message = typeof data === "object" && data && "error" in data
       ? String((data as { error?: unknown }).error)
       : "Falha ao consultar o backend.";

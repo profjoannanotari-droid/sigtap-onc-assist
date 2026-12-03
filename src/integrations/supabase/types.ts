@@ -24,6 +24,7 @@ export type Database = {
           paid_until: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cpf: string
           created_at?: string
@@ -54,6 +55,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cpf?: string | null
           created_at?: string
@@ -77,28 +79,29 @@ export type Database = {
       sigtap_bases: {
         Row: {
           arquivo: string
-          compatibilidades: Json
+          compatibilidades: NonNullable<Json>
           competencia: string
           created_at: string
-          procedimentos: Json
+          procedimentos: NonNullable<Json>
           total_procedimentos: number
           versao_importador: number
         }
+        ComputedFields: never
         Insert: {
           arquivo: string
-          compatibilidades?: Json
+          compatibilidades?: NonNullable<Json>
           competencia: string
           created_at?: string
-          procedimentos: Json
+          procedimentos: NonNullable<Json>
           total_procedimentos: number
           versao_importador?: number
         }
         Update: {
           arquivo?: string
-          compatibilidades?: Json
+          compatibilidades?: NonNullable<Json>
           competencia?: string
           created_at?: string
-          procedimentos?: Json
+          procedimentos?: NonNullable<Json>
           total_procedimentos?: number
           versao_importador?: number
         }
@@ -113,6 +116,7 @@ export type Database = {
           mensagem: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           competencia?: string | null
           created_at?: string
@@ -137,6 +141,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

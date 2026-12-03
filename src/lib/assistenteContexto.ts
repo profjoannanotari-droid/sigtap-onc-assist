@@ -64,10 +64,14 @@ export function montarContexto(pergunta: string, limite = 60): ContextoAssistent
       linhas.push([
         `### ${p.codigo} — ${p.nome}`,
         `Valor: R$ ${p.valor.toFixed(2)} | Idade: ${p.idadeMinima ?? "-"} a ${p.idadeMaxima ?? "-"} meses | Sexo: ${p.sexo ?? "-"}`,
-        `Descrição oficial: ${(p.descricao || "sem descrição").slice(0, 1500)}`,
-        `CIDs compatíveis (${p.cidsCompativeis.length}): ${p.cidsCompativeis.slice(0, 40).join(", ")}${p.cidsCompativeis.length > 40 ? "…" : ""}`,
+        `Descrição oficial: ${p.descricao || "sem descrição"}`,
+        `CIDs compatíveis (${p.cidsCompativeis.length}): ${p.cidsCompativeis.join(", ")}`,
         `CBOs: ${p.cbosCompativeis.map((c) => `${c} ${cbosNomes[c] ?? ""}`.trim()).join("; ") || "-"}`,
-        `Compatibilidades (${compat.length}): ${compat.slice(0, 15).map((c) => `${c.codigo} ${c.nome} [${c.categoria}; qtd ${c.quantidade}; desde ${c.desde}]`).join(" || ") || "nenhuma"}`,
+        `Compatibilidades (${compat.length}):${compat.length ? "" : " nenhuma"}`,
+        ...[...new Set(compat.map((c) => c.categoria))].map((cat) => {
+          const itens = compat.filter((c) => c.categoria === cat);
+          return `  - ${cat} (${itens.length}): ${itens.map((c) => `${c.codigo} ${c.nome}${c.quantidade ? ` [qtd ${c.quantidade}]` : ""} desde ${c.desde}`).join("; ")}`;
+        }),
       ].join("\n"));
     }
   }

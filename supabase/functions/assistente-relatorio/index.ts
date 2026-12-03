@@ -14,6 +14,7 @@ REGRAS OBRIGATÓRIAS:
 - Nunca invente códigos, valores, quantidades, CIDs ou nomes. Copie-os exatamente como aparecem.
 - Se os dados não bastarem para responder, diga claramente o que falta em "limitacoes" e marque "respondivel" como false ou responda só a parte coberta.
 - Em "codigosCitados" liste todos os códigos de procedimento que você mencionou.
+- Quando o pedido abranger vários procedimentos, apresente TODOS os procedimentos dos dados, um por seção, com descrição, valor, idade, sexo, CBOs, CIDs e compatibilidades por tipo. Os dados fornecidos são completos: não diga que faltam informações que estão neles.
 - Não use markdown.`;
 
 const schema = {
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
       instructions: SYSTEM,
-      input: [{ role: "user", content: `PEDIDO DA USUÁRIA:\n${pergunta.slice(0, 2000)}\n\nDADOS DO SISTEMA:\n${contexto.slice(0, 120000)}` }],
+      input: [{ role: "user", content: `PEDIDO DA USUÁRIA:\n${pergunta.slice(0, 2000)}\n\nDADOS DO SISTEMA:\n${contexto.slice(0, 400000)}` }],
       text: { format: { type: "json_schema", name: "relatorio", schema, strict: true } },
     });
     let texto = "";

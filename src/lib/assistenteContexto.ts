@@ -14,30 +14,37 @@ export interface ContextoAssistente {
   codigosValidos: Set<string>;
 }
 
-export function montarContexto(pergunta: string, limite = 30): ContextoAssistente {
+export function montarContexto(pergunta: string, limite = 60): ContextoAssistente {
   const todos = listarProcedimentos();
   const escolhidos = new Map<string, Procedimento>();
   const add = (p?: Procedimento) => { if (p && escolhidos.size < limite) escolhidos.set(p.codigo, p); };
 
+  // Códigos explícitos e formas de organização entram sempre
   for (const m of pergunta.match(/\d{9,10}/g) ?? []) add(buscarPorCodigo(m));
   for (const m of pergunta.match(/\b0?(304|605)\d{2}\b/g) ?? []) {
     const curto = m.replace(/^0/, "");
     todos.filter((p) => p.codigo.startsWith(curto)).forEach(add);
   }
-  for (const m of pergunta.toUpperCase().match(/\b[C-D]\d{2}(\.?\d)?\b/g) ?? []) buscarProcedimentos(m).forEach(add);
 
+  // CID e termos se combinam: com os dois, só entram procedimentos que atendem a ambos
+  const cids = pergunta.toUpperCase().match(/\b[C-D]\d{2}(\.?\d)?\b/g) ?? [];
+  const porCid = new Set<string>(cids.flatMap((c) => buscarProcedimentos(c).map((p) => p.codigo)));
   const termos = semAcento(pergunta).split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !PARADAS.has(t));
-  if (termos.length) {
-    todos
-      .map((p) => {
-        const nome = semAcento(p.nome), desc = semAcento(p.descricao ?? "");
-        const pts = termos.reduce((s, t) => s + (nome.includes(t) ? 3 : 0) + (desc.includes(t) ? 1 : 0), 0);
-        return { p, pts };
-      })
-      .filter((x) => x.pts > 0)
-      .sort((a, b) => b.pts - a.pts)
-      .forEach((x) => add(x.p));
-  }
+  const pontos = (p: Procedimento) => {
+    const nome = semAcento(p.nome), desc = semAcento(p.descricao ?? "");
+    return termos.reduce((s, t) => s + (nome.includes(t) ? 3 : 0) + (desc.includes(t) ? 1 : 0), 0);
+  };
+  const candidatos = todos
+    .filter((p) => !cids.length || porCid.has(p.codigo))
+    .map((p) => ({ p, pts: pontos(p) }));
+  const comTermo = candidatos.filter((x) => x.pts > 0);
+  // Se algum termo casa com o nome, restringe aos que casam no nome (evita ruído vindo só da descrição)
+  // e mantém só os que casam com o maior número de termos no nome (ex.: "hormonioterapia" + "mama")
+  const noNomeQtd = (p: Procedimento) => termos.filter((t) => semAcento(p.nome).includes(t)).length;
+  const maxNome = Math.max(0, ...comTermo.map((x) => noNomeQtd(x.p)));
+  const noNome = maxNome ? comTermo.filter((x) => noNomeQtd(x.p) === maxNome) : [];
+  const lista = termos.length && comTermo.length ? (noNome.length ? noNome : comTermo) : candidatos;
+  lista.sort((a, b) => b.pts - a.pts || a.p.codigo.localeCompare(b.p.codigo)).forEach((x) => add(x.p));
 
   const procedimentos = [...escolhidos.values()];
   const codigosValidos = new Set<string>(todos.map((p) => p.codigo));
@@ -58,9 +65,9 @@ export function montarContexto(pergunta: string, limite = 30): ContextoAssistent
         `### ${p.codigo} — ${p.nome}`,
         `Valor: R$ ${p.valor.toFixed(2)} | Idade: ${p.idadeMinima ?? "-"} a ${p.idadeMaxima ?? "-"} meses | Sexo: ${p.sexo ?? "-"}`,
         `Descrição oficial: ${(p.descricao || "sem descrição").slice(0, 1500)}`,
-        `CIDs compatíveis (${p.cidsCompativeis.length}): ${p.cidsCompativeis.slice(0, 80).join(", ")}${p.cidsCompativeis.length > 80 ? "…" : ""}`,
+        `CIDs compatíveis (${p.cidsCompativeis.length}): ${p.cidsCompativeis.slice(0, 40).join(", ")}${p.cidsCompativeis.length > 40 ? "…" : ""}`,
         `CBOs: ${p.cbosCompativeis.map((c) => `${c} ${cbosNomes[c] ?? ""}`.trim()).join("; ") || "-"}`,
-        `Compatibilidades (${compat.length}): ${compat.slice(0, 40).map((c) => `${c.codigo} ${c.nome} [${c.categoria}; qtd ${c.quantidade}; desde ${c.desde}]`).join(" || ") || "nenhuma"}`,
+        `Compatibilidades (${compat.length}): ${compat.slice(0, 15).map((c) => `${c.codigo} ${c.nome} [${c.categoria}; qtd ${c.quantidade}; desde ${c.desde}]`).join(" || ") || "nenhuma"}`,
       ].join("\n"));
     }
   }

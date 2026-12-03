@@ -10,7 +10,47 @@ import { chamarFuncaoCloud } from "@/lib/lovableFunctions";
 import { montarContexto } from "@/lib/assistenteContexto";
 import { gerarRelatorioPDF, type SecaoRelatorio } from "@/lib/pdfReport";
 import { atualizacaoInfo } from "@/data/atualizacao";
-import type { Procedimento } from "@/data/sigtap";
+import { cbosNomes, indicacoes, type Procedimento } from "@/data/sigtap";
+import { getCompatibilidades } from "@/data/compatibilidade";
+
+const cod10 = (c: string) => c.padStart(10, "0");
+const tipoCompat = (cat: string) => {
+  const m = cat.split(" - ").slice(1).join(" - ");
+  return m || cat;
+};
+
+// Ficha completa de um procedimento, igual à tela de detalhes, com compatibilidades abertas
+function fichaProcedimento(p: Procedimento): SecaoRelatorio[] {
+  const compat = getCompatibilidades(p.codigo);
+  const grupos = new Map<string, typeof compat>();
+  compat.forEach((c) => grupos.set(tipoCompat(c.categoria), [...(grupos.get(tipoCompat(c.categoria)) ?? []), c]));
+  const secoes: SecaoRelatorio[] = [
+    {
+      tipo: "kv",
+      titulo: `${cod10(p.codigo)} — ${p.nome}`,
+      itens: [
+        { chave: "Descrição", valor: p.descricao || "Sem descrição" },
+        { chave: "Valor", valor: `R$ ${p.valor.toFixed(2)}` },
+        { chave: "Indicação", valor: `${indicacoes.find((i) => p.subgrupo.startsWith(i.codigo))?.nome ?? "-"} (forma ${p.subgrupo})` },
+        { chave: "Idade", valor: `${p.idadeMinima ?? "-"} a ${p.idadeMaxima ?? "-"}` },
+        { chave: "Sexo", valor: p.sexo ?? "-" },
+        { chave: "CBOs", valor: p.cbosCompativeis.map((c) => `${c} ${cbosNomes[c] ?? ""}`.trim()).join("; ") || "-" },
+        { chave: `CIDs (${p.cidsCompativeis.length})`, valor: p.cidsCompativeis.join(", ") || "-" },
+      ],
+    },
+  ];
+  if (!compat.length) secoes.push({ tipo: "paragrafo", texto: "Sem compatibilidade registrada." });
+  for (const [tipo, itens] of grupos) {
+    secoes.push({
+      tipo: "tabela",
+      titulo: `${tipo} (${itens.length})`,
+      cabecalho: ["Código", "Procedimento", "Qtd.", "Desde"],
+      linhas: itens.map((c) => [cod10(c.codigo), c.nome, c.quantidade ? String(c.quantidade) : "-", c.desde]),
+      larguras: [16, 64, 8, 12],
+    });
+  }
+  return secoes;
+}
 
 interface Relatorio {
   titulo: string;
@@ -73,6 +113,10 @@ export default function AssistenteRelatorio() {
         linhas: base.map((p) => [p.codigo.padStart(10, "0"), p.nome, p.valor.toFixed(2)]),
         larguras: [18, 64, 18],
       });
+    }
+    if (base.length) {
+      secoes.push({ tipo: "paragrafo", titulo: "Fichas completas dos procedimentos", texto: "Dados oficiais de cada procedimento consultado, com todas as compatibilidades abertas." });
+      base.forEach((p) => secoes.push(...fichaProcedimento(p)));
     }
     if (rel.limitacoes) secoes.push({ tipo: "paragrafo", titulo: "Limitações", texto: rel.limitacoes });
     await gerarRelatorioPDF({
@@ -141,6 +185,24 @@ export default function AssistenteRelatorio() {
                   {s.itens.length > 0 && <ul className="list-disc pl-5 space-y-0.5">{s.itens.map((it, j) => <li key={j}>{it}</li>)}</ul>}
                 </div>
               ))}
+              {base.length > 0 && (
+                <details className="rounded-md border p-3">
+                  <summary className="cursor-pointer font-semibold text-primary">Fichas completas ({base.length} procedimentos) — também vão no PDF</summary>
+                  <div className="mt-3 space-y-4">
+                    {base.map((p) => {
+                      const compat = getCompatibilidades(p.codigo);
+                      return (
+                        <div key={p.codigo} className="border-t pt-3 space-y-1">
+                          <p className="font-semibold">{cod10(p.codigo)} — {p.nome}</p>
+                          <p className="text-muted-foreground">{p.descricao}</p>
+                          <p>R$ {p.valor.toFixed(2)} · Idade {p.idadeMinima ?? "-"} a {p.idadeMaxima ?? "-"} · Sexo {p.sexo ?? "-"} · {p.cidsCompativeis.length} CIDs</p>
+                          <p className="text-xs">{compat.length} compatibilidades: {compat.map((c) => `${cod10(c.codigo)} (${tipoCompat(c.categoria)})`).join("; ") || "nenhuma"}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </details>
+              )}
               {rel.limitacoes && <p className="text-muted-foreground"><strong>Limitações:</strong> {rel.limitacoes}</p>}
             </CardContent>
           </Card>

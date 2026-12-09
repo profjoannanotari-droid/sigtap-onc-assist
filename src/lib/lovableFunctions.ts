@@ -1,3 +1,5 @@
+import { supabase } from "@/integrations/supabase/client";
+
 type CloudFunctionOptions = {
   method?: "POST" | "GET";
   body?: unknown;
@@ -11,12 +13,13 @@ export async function chamarFuncaoCloud<T>(nome: string, options: CloudFunctionO
     throw new Error("Configuração do backend indisponível no navegador.");
   }
 
+  const { data: { session } } = await supabase.auth.getSession();
   const response = await fetch(`${baseUrl}/functions/v1/${nome}`, {
     method: options.method ?? "POST",
     headers: {
       "Content-Type": "application/json",
       apikey: publishableKey,
-      Authorization: `Bearer ${publishableKey}`,
+      Authorization: `Bearer ${session?.access_token ?? publishableKey}`,
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });

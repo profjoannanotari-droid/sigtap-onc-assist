@@ -30,9 +30,11 @@ export async function ultimasSincronizacoes(limite = 10): Promise<RegistroSincro
 export async function executarSincronizacao(): Promise<RegistroSincronizacao> {
   const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/sincronizar-sigtap`;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Entre com sua conta de administradora.");
   const r = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, "x-region": "sa-east-1" },
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${session.access_token}`, "x-region": "sa-east-1" },
     body: "{}",
   });
   return (await r.json()) as RegistroSincronizacao;

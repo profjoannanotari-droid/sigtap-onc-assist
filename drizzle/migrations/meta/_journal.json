@@ -22,6 +22,13 @@
       "when": 1796842416682,
       "tag": "0002_restrict_usage_direct_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796845722413,
+      "tag": "0003_remove_auto_admin_grant",
+      "breakpoints": true
     }
   ]
 }

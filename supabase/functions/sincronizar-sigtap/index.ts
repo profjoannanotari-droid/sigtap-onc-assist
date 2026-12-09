@@ -4,6 +4,8 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { unzipSync } from "npm:fflate@0.8.2";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
+import { exigirAdministradora } from "../_shared/admin-auth.ts";
 
 const HOST = "ftp2.datasus.gov.br";
 const DIR = "/pub/sistemas/tup/downloads/";
@@ -221,7 +223,29 @@ Deno.serve(async (req) => {
   const json = (b: unknown, s = 200) =>
     new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-  const body = await req.json().catch(() => ({})) as { diagnostico?: boolean; forcar?: boolean };
+  // Só a rotina automática ou uma administradora podem disparar a sincronização.
+  if (authenticateCronRequest(req) !== null) {
+    const acesso = await exigirAdministradora(req);
+    if (!acesso.ok) return json({ error: acesso.erro }, acesso.status);
+  }
+  const texto = await req.text();
+  // O DATASUS bloqueia IPs estrangeiros: fora de sa-east-1, reencaminha a mesma chamada para lá.
+  const regiao = Deno.env.get("SB_REGION");
+  if (regiao && regiao !== "sa-east-1" && !req.headers.get("x-reencaminhado")) {
+    const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/sincronizar-sigtap`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        authorization: req.headers.get("authorization") ?? "",
+        apikey: req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+        "x-region": "sa-east-1",
+        "x-reencaminhado": "1",
+      },
+      body: texto || "{}",
+    });
+    return new Response(await r.text(), { status: r.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+  const body = (() => { try { return JSON.parse(texto || "{}"); } catch { return {}; } })() as { diagnostico?: boolean; forcar?: boolean };
   const diagnostico = body.diagnostico === true;
   const forcar = body.forcar === true;
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

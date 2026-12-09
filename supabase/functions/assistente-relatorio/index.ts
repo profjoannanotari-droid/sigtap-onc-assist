@@ -1,5 +1,6 @@
 // Assistente de relatórios: responde apenas com base nos dados do sistema enviados pelo app.
 import { streamResponse, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.21";
+import { exigirAdministradora } from "../_shared/admin-auth.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -42,6 +43,8 @@ const schema = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const acesso = await exigirAdministradora(req);
+  if (!acesso.ok) return json({ error: acesso.erro }, acesso.status);
   try {
     const { pergunta, contexto } = await req.json();
     if (typeof pergunta !== "string" || !pergunta.trim() || typeof contexto !== "string")

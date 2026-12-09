@@ -38,6 +38,7 @@ import {
 import { buscarPorCodigo } from "@/data/sigtap";
 import { atualizacaoInfo } from "@/data/atualizacao";
 import { gerarRelatorioPDF, type SecaoRelatorio } from "@/lib/pdfReport";
+import { AfOncoProcedimentos } from "@/components/AfOncoProcedimentos";
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const codigoFormatado = (codigo: string) => codigo.replace(/(\d{2})(\d{2})(\d{2})(\d{3})(\d)/, "$1.$2.$3.$4-$5");
@@ -86,7 +87,7 @@ export default function AfOnco() {
   const [codigo, setCodigo] = useState(medicamentosAfOnco[0].procedimentos[0].codigo);
   const [indicacaoId, setIndicacaoId] = useState(medicamentosAfOnco[0].indicacoes[0].id);
   const [intencao, setIntencao] = useState<(typeof intencoes)[number]>("Todas");
-  const [aba, setAba] = useState<"exigencias" | "checklist">("exigencias");
+  const [aba, setAba] = useState<"exigencias" | "checklist" | "procedimentos">("exigencias");
   const [marcados, setMarcados] = useState<Record<string, boolean>>({});
   const [gerando, setGerando] = useState(false);
   const [paciente, setPaciente] = useState({ nome: "", cns: "", unidade: "", responsavel: "", observacoes: "" });
@@ -296,9 +297,10 @@ export default function AfOnco() {
             <div className="flex flex-wrap gap-2">
               <Button variant={aba === "exigencias" ? "default" : "outline"} onClick={() => setAba("exigencias")}><FileText className="mr-1 h-4 w-4" />Exigências completas</Button>
               <Button variant={aba === "checklist" ? "default" : "outline"} onClick={() => setAba("checklist")}><ClipboardCheck className="mr-1 h-4 w-4" />Gerar check-list</Button>
+              <Button variant={aba === "procedimentos" ? "default" : "outline"} onClick={() => setAba("procedimentos")}><FileText className="mr-1 h-4 w-4" />Procedimentos 0304 compatíveis</Button>
             </div>
 
-            {aba === "exigencias" ? (
+            {aba === "procedimentos" ? <AfOncoProcedimentos /> : aba === "exigencias" ? (
               <div className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <Card>

@@ -1,32 +1,49 @@
-import { useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Lock, ArrowLeft } from "lucide-react";
+import { Lock, ArrowLeft, Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { useAuth } from "@/hooks/useAuth";
+import { GoogleButton, OrDivider } from "@/components/auth/shared";
 
-const SENHA_ADMIN = "Av999369062!";
-const STORAGE_KEY = "notarisigtap_admin_ok";
-
+// Acesso administrativo: login real + papel "admin" verificado no servidor (tabela user_roles).
 export function AdminGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
-  const [liberado, setLiberado] = useState(
-    () => sessionStorage.getItem(STORAGE_KEY) === "1"
-  );
+  const { user, loading, signOut } = useAuth();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState(false);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
-  if (liberado) return <>{children}</>;
+  useEffect(() => {
+    if (!user) { setIsAdmin(null); return; }
+    setIsAdmin(null);
+    supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
+      .then(({ data }) => setIsAdmin(Boolean(data)));
+  }, [user]);
 
-  function handleSubmit(e: FormEvent) {
+  if (loading || (user && isAdmin === null))
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
+
+  if (user && isAdmin) return <>{children}</>;
+
+  async function entrar(e: FormEvent) {
     e.preventDefault();
-    if (senha === SENHA_ADMIN) {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-      setLiberado(true);
-    } else {
-      setErro(true);
-    }
+    setErro(""); setEnviando(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+    setEnviando(false);
+    if (error) setErro("E-mail ou senha incorretos.");
+  }
+
+  async function entrarGoogle() {
+    setErro("");
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + window.location.pathname });
+    if (r.error) setErro("Não foi possível entrar com Google.");
   }
 
   return (
@@ -38,41 +55,37 @@ export function AdminGate({ children }: { children: ReactNode }) {
           </div>
           <CardTitle className="text-lg">Área restrita</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Esta seção é de acesso exclusivo do administrador.
+            {user ? "Sua conta não tem permissão de administradora." : "Entre com sua conta de administradora."}
           </p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="senha-admin">Senha de administrador</Label>
-              <Input
-                id="senha-admin"
-                type="password"
-                value={senha}
-                autoFocus
-                onChange={(e) => {
-                  setSenha(e.target.value);
-                  setErro(false);
-                }}
-                placeholder="Digite a senha"
-              />
-              {erro && (
-                <p className="text-xs text-destructive">Senha incorreta.</p>
-              )}
-            </div>
-            <Button type="submit" className="w-full">
-              Entrar
+        <CardContent className="space-y-3">
+          {user ? (
+            <Button variant="outline" className="w-full" onClick={() => signOut()}>
+              <LogOut className="w-4 h-4 mr-1" /> Sair ({user.email})
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={() => navigate("/")}
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Voltar ao início
-            </Button>
-          </form>
+          ) : (
+            <>
+              <GoogleButton onClick={entrarGoogle} />
+              <OrDivider />
+              <form onSubmit={entrar} className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="admin-email">E-mail</Label>
+                  <Input id="admin-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="admin-senha">Senha</Label>
+                  <Input id="admin-senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+                </div>
+                {erro && <p className="text-xs text-destructive">{erro}</p>}
+                <Button type="submit" className="w-full" disabled={enviando}>
+                  {enviando && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}Entrar
+                </Button>
+              </form>
+            </>
+          )}
+          <Button type="button" variant="ghost" className="w-full" onClick={() => navigate("/")}>
+            <ArrowLeft className="w-4 h-4 mr-1" /> Voltar ao início
+          </Button>
         </CardContent>
       </Card>
     </div>

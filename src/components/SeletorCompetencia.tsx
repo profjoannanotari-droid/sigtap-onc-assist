@@ -18,7 +18,7 @@ import {
 
 export function useCompetencia() {
   const [versao, setVersao] = useState(0);
-  const [competencia, setCompetencia] = useState<string>(competenciaVigente);
+  const [competencia, setCompetencia] = useState<string>(() => competenciaVigente());
   const bases = useMemo(() => listarBasesCompetencia(), [versao]);
   const base = bases.find((b) => b.competencia === competencia) ?? bases[0];
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
@@ -136,7 +136,7 @@ export function SeletorCompetencia({ bases, base, competencia, onChange, onRecar
               className="text-destructive h-7"
               onClick={() => {
                 removerCompetenciaUpload(base.competencia);
-                onChange(competenciaVigente);
+                onChange(competenciaVigente());
                 onRecarregar();
               }}
             >

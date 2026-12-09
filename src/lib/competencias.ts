@@ -164,4 +164,7 @@ export function listarBasesCompetencia(): BaseCompetencia[] {
   );
 }
 
-export const competenciaVigente = atualizacaoInfo.competencia;
+/** Lida na hora: a base da nuvem pode trocar a competência depois do carregamento do módulo. */
+export function competenciaVigente(): string {
+  return atualizacaoInfo.competencia;
+}

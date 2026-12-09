@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { Activity, Loader2 } from "lucide-react";
+import { Activity, Loader2, Search, GitCompareArrows, ClipboardCheck, ShieldCheck, ArrowRight } from "lucide-react";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,28 +54,51 @@ export default function Login() {
     } catch { setErro("Não foi possível entrar. Tente novamente."); }
     finally { setOcupado(false); }
   }
-  return <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-4">
-    <Card className="w-full max-w-md shadow-card">
-      <CardHeader className="text-center"><Activity className="mx-auto h-10 w-10 text-primary" /><CardTitle>NotariSIGTAP-QT</CardTitle><p className="text-muted-foreground text-sm">Entre com sua conta para utilizar o sistema.</p></CardHeader>
-      <CardContent className="space-y-4">
-        <div className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">Registramos sua conta, datas de acesso, áreas utilizadas e quantidade de PDFs gerados. Apenas a administradora consulta esses registros. Não guardamos suas pesquisas, dados de pacientes ou conteúdo dos relatórios.</div>
-        <h2 className="font-semibold">{modo === "entrar" ? "Entrar" : modo === "cadastro" ? "Criar conta" : "Recuperar senha"}</h2>
-        {modo !== "recuperar" && <><GoogleButton disabled={ocupado} onClick={() => social("google")} /><Button type="button" variant="outline" className="w-full h-11 gap-2" disabled={ocupado} onClick={() => social("lovable")}><LovableMark />Continuar com Lovable</Button><OrDivider /></>}
+  return <main className="min-h-screen bg-background px-4 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto max-w-6xl">
+      <header className="mb-5 flex items-center gap-3 sm:mb-8 lg:mb-14">
+        <div className="gradient-medical grid h-11 w-11 place-items-center rounded-xl text-primary-foreground"><Activity className="h-6 w-6" aria-hidden="true" /></div>
+        <div><p className="font-bold tracking-tight text-foreground">NotariSIGTAP-QT</p><p className="text-xs text-muted-foreground">Apoio à decisão clínica em oncologia</p></div>
+      </header>
+      <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <section aria-labelledby="beneficios-titulo" className="lg:py-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary"><Activity className="h-3.5 w-3.5" aria-hidden="true" /> SIGTAP • Oncologia • SUS</span>
+          <h1 id="beneficios-titulo" className="mt-4 max-w-xl text-2xl font-bold leading-tight tracking-tight sm:mt-5 sm:text-4xl lg:text-5xl">Mais clareza na consulta.<br /><span className="text-primary">Mais apoio na sua rotina.</span></h1>
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground sm:mt-5 sm:text-base">Consulte procedimentos oncológicos do SUS, confira compatibilidades e organize informações de referência em um só lugar.</p>
+          <div className="mt-7 hidden space-y-5 lg:block">
+            {[
+              { icon: Search, titulo: "Encontre pelo CID ou procedimento", texto: "Consulte códigos, valores e indicações da base SIGTAP." },
+              { icon: GitCompareArrows, titulo: "Confira as compatibilidades", texto: "Veja os vínculos entre procedimentos dos subgrupos 0304 e 0605." },
+              { icon: ClipboardCheck, titulo: "Tenha referências para a AF-Onco", texto: "Acesse requisitos, fontes oficiais e relatórios em PDF." },
+            ].map(({ icon: Icon, titulo, texto }) => <div key={titulo} className="flex gap-3.5"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></div><div><h2 className="text-sm font-semibold">{titulo}</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{texto}</p></div></div>)}
+          </div>
+          <div className="mt-7 hidden items-start gap-2 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground lg:flex"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><p>Entre uma vez e navegue pelas áreas gerais enquanto sua sessão estiver ativa. O sistema apoia a consulta e não substitui o julgamento clínico.</p></div>
+        </section>
+        <Card className="w-full rounded-2xl shadow-elevated">
+          <CardHeader className="pb-5"><CardTitle className="text-xl sm:text-2xl">{modo === "entrar" ? "Bem-vindo ao NotariSIGTAP-QT" : modo === "cadastro" ? "Crie sua conta" : "Recupere seu acesso"}</CardTitle><p className="text-sm leading-relaxed text-muted-foreground">{modo === "entrar" ? "Escolha como entrar e acesse suas ferramentas de consulta." : modo === "cadastro" ? "Cadastre-se com e-mail e confirme sua conta para começar, ou continue com uma das opções abaixo." : "Informe seu e-mail para receber as instruções de recuperação."}</p></CardHeader>
+          <CardContent className="space-y-4">
+            {modo !== "recuperar" && <><GoogleButton disabled={ocupado} onClick={() => social("google")} /><Button type="button" variant="outline" className="w-full h-11 gap-2.5" disabled={ocupado} onClick={() => social("lovable")}><LovableMark className="h-[18px] w-[18px]" />Continuar com Lovable</Button><OrDivider /></>}
         <form onSubmit={enviar} className="space-y-3">
           {modo === "cadastro" && <div className="space-y-1"><Label htmlFor="nome">Nome</Label><Input id="nome" autoComplete="name" required maxLength={100} value={nome} onChange={e => setNome(e.target.value)} /></div>}
           <div className="space-y-1"><Label htmlFor="email">E-mail</Label><Input id="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></div>
           {modo !== "recuperar" && <div className="space-y-1"><Label htmlFor="senha">Senha</Label><Input id="senha" type="password" autoComplete={modo === "cadastro" ? "new-password" : "current-password"} minLength={modo === "cadastro" ? 8 : undefined} required value={senha} onChange={e => setSenha(e.target.value)} />{modo === "cadastro" && <p className="text-xs text-muted-foreground">Use pelo menos 8 caracteres.</p>}</div>}
           {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}{aviso && <p role="status" className="text-sm text-primary">{aviso}</p>}
-          <Button className="w-full" disabled={ocupado}>{ocupado && <Loader2 className="mr-2 w-4 h-4 animate-spin" />}{modo === "entrar" ? "Entrar com e-mail" : modo === "cadastro" ? "Cadastrar" : "Enviar link de recuperação"}</Button>
+          <Button className="w-full h-11 gap-2" disabled={ocupado}>{ocupado && <Loader2 className="mr-2 w-4 h-4 animate-spin" />}{modo === "entrar" ? "Entrar com e-mail" : modo === "cadastro" ? "Cadastrar" : "Enviar link de recuperação"}{!ocupado && <ArrowRight className="h-4 w-4" aria-hidden="true" />}</Button>
         </form>
-        <div className="flex flex-wrap justify-center gap-2"><Button variant="ghost" onClick={() => trocar(modo === "entrar" ? "cadastro" : "entrar")}>{modo === "entrar" ? "Criar conta" : "Voltar para entrar"}</Button>{modo === "entrar" && <Button variant="ghost" onClick={() => trocar("recuperar")}>Esqueci minha senha</Button>}</div>
+        <div className="flex flex-wrap items-center justify-center gap-1 text-sm">
+          {modo === "entrar" && <span className="text-muted-foreground">Primeira vez aqui?</span>}
+          <Button variant="link" disabled={ocupado} onClick={() => trocar(modo === "entrar" ? "cadastro" : "entrar")}>{modo === "entrar" ? "Criar conta" : "Voltar para entrar"}</Button>
+          {modo === "entrar" && <Button variant="ghost" className="text-muted-foreground" disabled={ocupado} onClick={() => trocar("recuperar")}>Esqueci minha senha</Button>}
+        </div>
+        <details className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground"><summary className="cursor-pointer font-medium text-foreground">Como cuidamos das suas informações</summary><p className="mt-2 leading-relaxed">Registramos sua conta, datas de acesso, áreas utilizadas e quantidade de PDFs gerados. Apenas a administradora consulta esses registros. Não guardamos suas pesquisas, dados de pacientes ou conteúdo dos relatórios.</p></details>
       </CardContent>
     </Card>
-    <p className="text-xs text-muted-foreground text-center max-w-md">
-      Sugestões e críticas:{" "}
-      <a href={LINK_SUGESTOES} className="font-medium text-primary hover:underline">{CONTATO.email}</a>
-      {" · "}
-      <a href={LINK_DESENVOLVEDOR} className="text-primary hover:underline">Fale com o desenvolvedor</a>
-    </p>
+    </div>
+    <footer className="mt-8 border-t border-border pt-5 text-center text-xs leading-relaxed text-muted-foreground lg:mt-12">
+      <p className="mb-3 lg:hidden">O sistema apoia a consulta e não substitui o julgamento clínico.</p>
+      <p>Sugestões e críticas: <a href={LINK_SUGESTOES} className="font-medium text-primary hover:underline break-all">{CONTATO.email}</a></p>
+      <a href={LINK_DESENVOLVEDOR} className="mt-1 inline-block text-primary hover:underline">Fale com o desenvolvedor</a>
+    </footer>
+    </div>
   </main>;
 }

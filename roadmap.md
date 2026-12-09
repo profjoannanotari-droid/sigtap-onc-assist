@@ -9,3 +9,8 @@
 - [x] Corrigir margens e comportamento em telas estreitas
 - [x] Validar contagens, códigos solicitados e relatório
 - [x] Sincronização automática SIGTAP via DATASUS (função diária em sa-east-1) com crítica de falha — importação 11/2026 validada
+
+# AF-Onco
+- [x] Criar aba pública com os 11 procedimentos 0605 e exigências por indicação, fundamentadas nos PCDTs oficiais vigentes
+- [x] Adicionar seleção de indicação/intenção, check-list interativo e PDF no layout padrão, com fontes e data de revisão
+- [x] Validar cobertura dos medicamentos, regras e fluxo completo de geração do check-list

@@ -48,9 +48,11 @@ interface BaseRemota {
   created_at: string;
 }
 
-/** Na abertura: usa competência mais nova ou uma revisão mais completa da mesma competência. */
+/** Após o login: usa competência mais nova ou uma revisão mais completa da mesma competência. */
 export async function carregarBaseMaisRecente(prazoMs = 3500) {
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
     const consulta = supabase
       .from("sigtap_bases" as never)
       .select("competencia, arquivo, procedimentos, compatibilidades, versao_importador, created_at")

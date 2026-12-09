@@ -29,6 +29,13 @@
       "when": 1796845722413,
       "tag": "0003_remove_auto_admin_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796846546786,
+      "tag": "0004_require_login_sigtap_read",
+      "breakpoints": true
     }
   ]
 }

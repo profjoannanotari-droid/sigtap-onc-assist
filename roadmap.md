@@ -1,3 +1,8 @@
+# Leitura autenticada SIGTAP
+- [x] Restringir leitura da base armazenada a contas autenticadas
+- [x] Carregar a competência após o login e antes de abrir as áreas
+- [x] Validar leitura sem login, leitura autenticada e testes de acesso
+
 # Login e utilização
 - [x] Exigir login individual com cadastro e recuperação de senha
 - [x] Registrar áreas e PDFs sem pesquisas ou dados de pacientes

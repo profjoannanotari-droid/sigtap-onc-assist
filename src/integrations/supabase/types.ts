@@ -135,6 +135,64 @@ export type Database = {
         }
         Relationships: []
       }
+      usage_events: {
+        Row: {
+          area: string
+          created_at: string
+          event_type: string
+          id: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          created_at?: string
+          event_type: string
+          id: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "usage_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usage_sessions: {
+        Row: {
+          id: string
+          last_seen_at: string
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          last_seen_at?: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_seen_at?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -159,7 +217,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_usage_month: { Args: { _month: string }; Returns: Json }
       cpf_is_authorized: { Args: { _cpf: string }; Returns: boolean }
+      record_usage: {
+        Args: { _area: string; _event_id: string; _event_type: string }
+        Returns: undefined
+      }
       user_has_paid_access: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {

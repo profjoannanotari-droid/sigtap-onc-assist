@@ -167,6 +167,11 @@ export default function Index() {
               <span className="text-xs sm:text-sm">Auditoria</span>
             </Button>
             {isAdmin && (
+              <Button variant="ghost" size="sm" onClick={() => navigate("/utilizacao")} className="text-primary-foreground/90 hover:text-primary-foreground hover:bg-primary-foreground/10 h-8 px-2">
+                <Activity className="w-4 h-4 mr-1" /><span className="text-xs sm:text-sm">Utilização</span>
+              </Button>
+            )}
+            {isAdmin && (
               <Button
                 variant="ghost"
                 size="sm"

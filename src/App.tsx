@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, Outlet } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,6 +22,9 @@ import Atualizacoes from "./pages/Atualizacoes";
 import AssistenteRelatorio from "./pages/AssistenteRelatorio";
 import AfOnco from "./pages/AfOnco";
 import { AdminGate } from "@/components/AdminGate";
+import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
+import Utilizacao from "./pages/Utilizacao";
 
 const queryClient = new QueryClient();
 
@@ -32,14 +35,16 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AccessGate>
             <Routes>
+              <Route path="/auth" element={<Login />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route element={<AccessGate><Outlet /></AccessGate>}>
               <Route path="/" element={<Index />} />
               <Route path="/index" element={<Navigate to="/" replace />} />
-              <Route path="/auth" element={<Navigate to="/" replace />} />
               <Route path="/expired" element={<Navigate to="/" replace />} />
               <Route path="/bloqueado" element={<Navigate to="/" replace />} />
-              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin" element={<AdminGate><Admin /></AdminGate>} />
+              <Route path="/utilizacao" element={<AdminGate><Utilizacao /></AdminGate>} />
               <Route path="/cid" element={<PesquisarCid />} />
               <Route path="/estadiamento" element={<Estadiamento />} />
               <Route path="/auditoria" element={<AdminGate><AuditoriaCompatibilidades /></AdminGate>} />
@@ -53,8 +58,8 @@ const App = () => (
               <Route path="/compatibilidade" element={<Compatibilidade />} />
 
               <Route path="*" element={<NotFound />} />
+              </Route>
             </Routes>
-          </AccessGate>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

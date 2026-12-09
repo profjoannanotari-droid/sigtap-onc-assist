@@ -1,3 +1,9 @@
+# Login e utilização
+- [x] Exigir login individual com cadastro e recuperação de senha
+- [x] Registrar áreas e PDFs sem pesquisas ou dados de pacientes
+- [x] Disponibilizar painel mensal restrito à administradora
+- [x] Validar acesso, contagens, privacidade e interface
+
 # Compatibilidade
 
 - [x] Auditar todos os procedimentos da competência vigente

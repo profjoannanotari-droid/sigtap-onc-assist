@@ -5,6 +5,8 @@ import autoTable, { type RowInput } from "jspdf-autotable";
 import { supabase } from "@/integrations/supabase/client";
 import logoFiluszTec from "@/assets/filusztec-logo.png";
 import assinaturaJoanna from "@/assets/assinatura-joanna.png";
+import { registrarUso } from "@/lib/utilizacao";
+import { toast } from "sonner";
 
 // Carrega uma imagem importada como data URL (necessário para jsPDF.addImage)
 const cacheDataUrl: Record<string, string> = {};
@@ -301,6 +303,8 @@ export async function gerarRelatorioPDF(input: RelatorioInput): Promise<void> {
   }
 
   doc.save(`${input.nomeArquivo}.pdf`);
+  const registrado = await registrarUso(window.location.pathname, "pdf");
+  if (!registrado) toast.error("PDF gerado, mas não foi possível registrar a geração no painel de utilização.");
 }
 
 // Helpers

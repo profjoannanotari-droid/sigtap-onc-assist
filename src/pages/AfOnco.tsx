@@ -39,6 +39,7 @@ import { buscarPorCodigo } from "@/data/sigtap";
 import { atualizacaoInfo } from "@/data/atualizacao";
 import { gerarRelatorioPDF, type SecaoRelatorio } from "@/lib/pdfReport";
 import { AfOncoProcedimentos } from "@/components/AfOncoProcedimentos";
+import { AfOncoRelatorio } from "@/components/AfOncoRelatorio";
 
 const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const codigoFormatado = (codigo: string) => codigo.replace(/(\d{2})(\d{2})(\d{2})(\d{3})(\d)/, "$1.$2.$3.$4-$5");
@@ -216,6 +217,8 @@ export default function AfOnco() {
             Resumo de apoio baseado nos PCDTs, relatórios da Conitec e notas do Ministério da Saúde. A lista de documentos organiza os comprovantes das exigências clínicas; o serviço e a Secretaria Estadual podem exigir formulários adicionais. Consulte sempre a fonte vinculada.
           </AlertDescription>
         </Alert>
+
+        <AfOncoRelatorio medicamentoId={medicamento.id} nome={medicamento.nome} />
 
         <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="space-y-3">

@@ -11,6 +11,7 @@
 - [x] Sincronização automática SIGTAP via DATASUS (função diária em sa-east-1) com crítica de falha — importação 11/2026 validada
 
 # AF-Onco
+- [x] Gerar e validar PDF completo por medicamento e indicação, com informações clínicas e códigos de QT compatíveis
 - [x] Incluir todos os procedimentos 0304 compatíveis com 0605, filtros e acesso às fichas completas
 - [x] Criar aba pública com os 11 procedimentos 0605 e exigências por indicação, fundamentadas nos PCDTs oficiais vigentes
 - [x] Adicionar seleção de indicação/intenção, check-list interativo e PDF no layout padrão, com fontes e data de revisão

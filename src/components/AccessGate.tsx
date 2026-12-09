@@ -5,6 +5,7 @@ import { registrarUso } from "@/lib/utilizacao";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { carregarBaseMaisRecente } from "@/lib/sincronizacaoSigtap";
+import { limparReferenciasSigtap } from "@/lib/referenciasSigtap";
 
 // Every app page requires an account; payment and CPF restrictions remain off.
 export function AccessGate({ children }: { children: ReactNode }) {
@@ -17,16 +18,21 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
 function AuthenticatedUsage({ children }: { children: ReactNode }) {
   const [basePronta, setBasePronta] = useState(false);
+  const [falha, setFalha] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const lastPath = useRef<string>();
   useEffect(() => {
     let ativo = true;
-    void carregarBaseMaisRecente().finally(() => {
+    setFalha(false);
+    void carregarBaseMaisRecente().then(() => {
       if (ativo) setBasePronta(true);
+    }).catch(() => {
+      if (ativo) setFalha(true);
     });
-    return () => { ativo = false; };
-  }, []);
+    return () => { ativo = false; limparReferenciasSigtap(); };
+  }, [tentativa]);
   useEffect(() => {
     if (!basePronta) return;
     if (lastPath.current === pathname) return;
@@ -36,6 +42,7 @@ function AuthenticatedUsage({ children }: { children: ReactNode }) {
       else void queryClient.invalidateQueries({ queryKey: ["utilizacao"] });
     });
   }, [pathname, queryClient, basePronta]);
+  if (falha) return <div className="min-h-screen grid place-items-center"><div role="alert">Não foi possível carregar a base SIGTAP. <button onClick={() => setTentativa(t => t + 1)}>Tentar novamente</button></div></div>;
   if (!basePronta) return <div className="min-h-screen grid place-items-center" role="status">Carregando base SIGTAP…</div>;
   return <>{children}</>;
 }

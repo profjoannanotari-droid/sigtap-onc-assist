@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { aplicarBaseNuvem, type Procedimento } from "@/data/sigtap";
 import { aplicarCompatibilidadesNuvem, type Compatibilidade } from "@/data/compatibilidade";
 import { atualizacaoInfo } from "@/data/atualizacao";
+import { chamarFuncaoCloud } from "@/lib/lovableFunctions";
+import { aplicarReferenciasSigtap, type ReferenciasSigtap } from "@/lib/referenciasSigtap";
 
 export interface RegistroSincronizacao {
   id: string;
@@ -50,9 +52,13 @@ interface BaseRemota {
 
 /** Após o login: usa competência mais nova ou uma revisão mais completa da mesma competência. */
 export async function carregarBaseMaisRecente(prazoMs = 3500) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Login necessário.");
+  const referencias = await chamarFuncaoCloud<ReferenciasSigtap>("referencias-sigtap", { method: "GET" });
+  const { data: { session: atual } } = await supabase.auth.getSession();
+  if (atual?.user.id !== session.user.id) throw new Error("Login necessário.");
+  aplicarReferenciasSigtap(referencias);
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
     const consulta = supabase
       .from("sigtap_bases" as never)
       .select("competencia, arquivo, procedimentos, compatibilidades, versao_importador, created_at")
@@ -67,6 +73,8 @@ export async function carregarBaseMaisRecente(prazoMs = 3500) {
     const diferencaCompetencia = ordem(maisNova.competencia) - ordem(atualizacaoInfo.competencia);
     if (diferencaCompetencia < 0) return;
     if (diferencaCompetencia === 0 && maisNova.versao_importador <= atualizacaoInfo.versaoImportador) return;
+    const { data: { session: confirmada } } = await supabase.auth.getSession();
+    if (confirmada?.user.id !== session.user.id) return;
     aplicarBaseNuvem(maisNova.procedimentos);
     if (maisNova.compatibilidades) aplicarCompatibilidadesNuvem(maisNova.compatibilidades);
     const [m, a] = maisNova.competencia.split("/");
@@ -80,6 +88,6 @@ export async function carregarBaseMaisRecente(prazoMs = 3500) {
       versaoImportador: maisNova.versao_importador,
     });
   } catch {
-    /* mantém a base compilada */
+    /* mantém somente a referência já entregue pelo serviço autenticado */
   }
 }

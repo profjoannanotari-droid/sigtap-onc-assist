@@ -33,3 +33,9 @@
 - [x] Criar aba pública com os 11 procedimentos 0605 e exigências por indicação, fundamentadas nos PCDTs oficiais vigentes
 - [x] Adicionar seleção de indicação/intenção, check-list interativo e PDF no layout padrão, com fontes e data de revisão
 - [x] Validar cobertura dos medicamentos, regras e fluxo completo de geração do check-list
+
+# Alerta selecionado: referência SIGTAP protegida
+- [x] Retirar procedimentos, compatibilidades e descrições CID da cópia pública
+- [x] Entregar referência preservada somente após validar a conta no serviço
+- [x] Impedir abertura das áreas se a entrega autenticada falhar
+- [x] Validar serviço sem login e com login, testes e atualização do alerta

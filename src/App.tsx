@@ -25,6 +25,7 @@ import { AdminGate } from "@/components/AdminGate";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import Utilizacao from "./pages/Utilizacao";
+import { Rodape } from "@/components/Rodape";
 
 const queryClient = new QueryClient();
 
@@ -38,7 +39,7 @@ const App = () => (
             <Routes>
               <Route path="/auth" element={<Login />} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              <Route element={<AccessGate><Outlet /></AccessGate>}>
+              <Route element={<AccessGate><div className="flex min-h-screen flex-col"><Outlet /><Rodape className="mt-auto" /></div></AccessGate>}>
               <Route path="/" element={<Index />} />
               <Route path="/index" element={<Navigate to="/" replace />} />
               <Route path="/expired" element={<Navigate to="/" replace />} />

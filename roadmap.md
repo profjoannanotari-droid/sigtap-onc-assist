@@ -4,6 +4,12 @@
 - [x] Disponibilizar painel mensal restrito à administradora
 - [x] Validar acesso, contagens, privacidade e interface
 
+# Contato
+- [x] Exibir e-mail consultoriaemsaudejn@gmail.com para sugestões e críticas em todas as telas
+- [x] Oferecer contato com o desenvolvedor pelo mesmo e-mail, com assunto preenchido
+- [x] Incluir o contato na tela de entrada e no rodapé dos PDFs
+- [x] Validar links e texto do contato
+
 # Compatibilidade
 
 - [x] Auditar todos os procedimentos da competência vigente

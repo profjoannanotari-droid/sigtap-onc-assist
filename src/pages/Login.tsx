@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/useAuth";
 import { destinoSeguro } from "@/lib/utilizacao";
+import { CONTATO, LINK_DESENVOLVEDOR, LINK_SUGESTOES } from "@/lib/contato";
 
 export default function Login() {
   const { user, loading } = useAuth();
@@ -53,7 +54,7 @@ export default function Login() {
     } catch { setErro("Não foi possível entrar. Tente novamente."); }
     finally { setOcupado(false); }
   }
-  return <main className="min-h-screen bg-background flex items-center justify-center p-4">
+  return <main className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-4">
     <Card className="w-full max-w-md shadow-card">
       <CardHeader className="text-center"><Activity className="mx-auto h-10 w-10 text-primary" /><CardTitle>NotariSIGTAP-QT</CardTitle><p className="text-muted-foreground text-sm">Entre com sua conta para utilizar o sistema.</p></CardHeader>
       <CardContent className="space-y-4">
@@ -70,5 +71,11 @@ export default function Login() {
         <div className="flex flex-wrap justify-center gap-2"><Button variant="ghost" onClick={() => trocar(modo === "entrar" ? "cadastro" : "entrar")}>{modo === "entrar" ? "Criar conta" : "Voltar para entrar"}</Button>{modo === "entrar" && <Button variant="ghost" onClick={() => trocar("recuperar")}>Esqueci minha senha</Button>}</div>
       </CardContent>
     </Card>
+    <p className="text-xs text-muted-foreground text-center max-w-md">
+      Sugestões e críticas:{" "}
+      <a href={LINK_SUGESTOES} className="font-medium text-primary hover:underline">{CONTATO.email}</a>
+      {" · "}
+      <a href={LINK_DESENVOLVEDOR} className="text-primary hover:underline">Fale com o desenvolvedor</a>
+    </p>
   </main>;
 }

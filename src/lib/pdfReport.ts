@@ -5,6 +5,7 @@ import autoTable, { type RowInput } from "jspdf-autotable";
 import { supabase } from "@/integrations/supabase/client";
 import logoFiluszTec from "@/assets/filusztec-logo.png";
 import assinaturaJoanna from "@/assets/assinatura-joanna.png";
+import { CONTATO } from "@/lib/contato";
 import { registrarUso } from "@/lib/utilizacao";
 import { toast } from "sonner";
 
@@ -298,8 +299,13 @@ export async function gerarRelatorioPDF(input: RelatorioInput): Promise<void> {
     doc.setTextColor(...COR_MUTED);
     const disclaimer = input.disclaimer
       ?? "Apoio à decisão clínica · Não substitui o julgamento do médico assistente.";
-    doc.text(disclaimer, margemX, pageH - 22, { maxWidth: conteudoW - 90 });
-    doc.text(`Página ${i} de ${total}`, pageW - margemX, pageH - 22, { align: "right" });
+    doc.text(disclaimer, margemX, pageH - 24, { maxWidth: conteudoW - 90 });
+    doc.text(`Página ${i} de ${total}`, pageW - margemX, pageH - 24, { align: "right" });
+    doc.text(
+      `Sugestões, críticas e contato com o desenvolvedor: ${CONTATO.email}`,
+      margemX,
+      pageH - 14,
+    );
   }
 
   doc.save(`${input.nomeArquivo}.pdf`);
